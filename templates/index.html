@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TaskFlow</title>
+<style>
+:root{color-scheme:light dark}
+body{font:16px/1.5 system-ui,sans-serif;max-width:36rem;margin:2rem auto;padding:0 1rem}
+form{display:flex;gap:.5rem;flex-wrap:wrap}input{flex:1}input,select,button{font:inherit;padding:.4rem .6rem}
+ul{list-style:none;padding:0}li{display:flex;gap:.5rem;align-items:center;padding:.6rem .5rem;border-bottom:1px solid #8885;border-left:4px solid}
+li span{flex:1;overflow-wrap:anywhere}.alta{border-left-color:#c0392b}.media{border-left-color:#d4a017}.baixa{border-left-color:#2e8b57}
+.feita span{text-decoration:line-through;opacity:.6}
+</style>
+<h1>TaskFlow</h1>
+<form method="post" action="/tarefas">
+  <input name="titulo" maxlength="120" required placeholder="Nova tarefa" aria-label="Título">
+  <select name="prioridade" aria-label="Prioridade">{% for p in prioridades %}<option {{ 'selected' if p=='media' }}>{{p}}</option>{% endfor %}</select>
+  <button>Adicionar</button>
+</form>
+{% if erro %}<p role="alert">{{erro}}</p>{% endif %}
+<p>Filtrar: <a href="/">todas</a> {% for p in prioridades %}<a href="/?prioridade={{p}}">{{p}}</a> {% endfor %}</p>
+<ul>
+{% for t in tarefas %}
+<li class="{{t.prioridade}} {{'feita' if t.feita}}"><span>{{t.titulo}} <small>({{t.prioridade}})</small></span>
+  <form method="post" action="/tarefas/{{t.id}}/alternar"><button>{{'Reabrir' if t.feita else 'Concluir'}}</button></form>
+  <form method="post" action="/tarefas/{{t.id}}/excluir"><button>Excluir</button></form></li>
+{% else %}<li>Nenhuma tarefa aqui. Adicione a primeira acima.</li>{% endfor %}
+</ul>
+</html>
